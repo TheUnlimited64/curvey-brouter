@@ -575,7 +575,6 @@ public abstract class BExpressionContext implements IByteArrayUnifier {
         lookupData2[num] = 1; // 1 == unknown
         if (bFoundAsterix) {
           // found value for lookup *
-          //System.out.println( "add unknown " + name + "  " + value );
           String org = value;
           try {
             // remove some unused characters
@@ -694,9 +693,6 @@ public abstract class BExpressionContext implements IByteArrayUnifier {
         return newValue;
       }
 
-      if (i == 499) {
-        // System.out.println( "value limit reached for: " + name );
-      }
       if (i == 500) {
         return newValue;
       }
@@ -960,7 +956,7 @@ public abstract class BExpressionContext implements IByteArrayUnifier {
     return sb.toString();
   }
 
-  int getLookupValueIdx(int nameIdx, String value) {
+  public int getLookupValueIdx(int nameIdx, String value) {
     BExpressionLookupValue[] values = lookupValues.get(nameIdx);
     for (int i = 0; i < values.length; i++) {
       if (values[i].equals(value)) return i;
