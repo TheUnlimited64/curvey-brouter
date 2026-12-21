@@ -6,7 +6,9 @@ buildscript {
         google()
     }
     dependencies {
-        classpath 'com.android.tools.build:gradle:9.1.1'
+        if (file('local.properties').exists()) {
+            classpath 'com.android.tools.build:gradle:9.4.1'
+        }
 
         // NOTE: Do not place your application dependencies here; they belong
         // in the individual module build.gradle files
