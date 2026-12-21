@@ -5,18 +5,15 @@ plugins {
 application {
     mainClass.set('btools.server.BRouter')
 
-    jar {
-        manifest {
-            attributes "Main-Class": getMainClass(), "Implementation-Version": project.version
-        }
-    }
 }
-
-
 
 
 def fatJar = tasks.register('fatJar', Jar) {
         archiveFileName = 'brouter-' + project.version + '-all.jar'
+
+        manifest {
+            attributes "Main-Class": application.getMainClass(), "Implementation-Version": project.version
+        }
 
         archiveClassifier = 'all'
         dependsOn configurations.runtimeClasspath
@@ -32,6 +29,10 @@ def fatJar = tasks.register('fatJar', Jar) {
 
 def smallJar = tasks.register('smallJar', Jar) {
         archiveFileName = 'brouter-' + project.version + '-ro.jar'
+
+        manifest {
+            attributes "Main-Class": application.getMainClass(), "Implementation-Version": project.version
+        }
 
         dependsOn configurations.runtimeClasspath
         from {
@@ -49,9 +50,35 @@ def smallJar = tasks.register('smallJar', Jar) {
         with jar
 }
 
+def syncJar = tasks.register('syncJar', Jar) {
+        archiveFileName = 'brouter-' + project.version + '-sync.jar'
+
+        manifest {
+            attributes "Main-Class": "btools.server.BRouterDeltaDownload", "Implementation-Version": project.version
+        }
+
+        dependsOn configurations.runtimeClasspath
+        from {
+            configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) }
+        } {
+            exclude "btools/core/**"
+            exclude "btools/router/**"
+            exclude "btools/mapcreator/**"
+            exclude "org/**"
+            exclude "google/**"
+            exclude "com/**"
+            exclude "META-INF/maven/**"
+            exclude "META-INF/*.SF"
+            exclude "META-INF/*.DSA"
+            exclude "META-INF/*.RSA"
+        }
+        with jar
+}
+
 distZip {
     dependsOn fatJar
     dependsOn smallJar
+    dependsOn syncJar
     if (file('../local.properties').exists()) dependsOn (':brouter-routing-app:assemble')
     archiveFileName = 'brouter-' + project.version + '.zip'
 }
@@ -83,6 +110,7 @@ distributions {
             from ('../brouter-server/build/libs') {
                 include 'brouter-*-all.jar'
                 include 'brouter-*-ro.jar'
+                include 'brouter-*-sync.jar'
             }
         }
     }
